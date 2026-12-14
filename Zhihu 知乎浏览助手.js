@@ -7,7 +7,7 @@
 // @description:en            Enhanced Features: Batch save images, one-click article screenshot, export as Markdown file (switch to copy Markdown on right-click), one-click send to SiYuan, automatic image watermark removal, one-click download for Zhihu videos; hide the question page right sidebar, widen the centered answer column, and slim down the top bar with a centered search box.
 // @namespace                 https://www.runningcheese.com/userscripts
 // @author                    RunningCheese
-// @version                   1.7.7
+// @version                   1.7.12
 // @match                     https://www.zhihu.com/
 // @match                     https://www.zhihu.com/follow
 // @match                     https://www.zhihu.com/question/*
@@ -1148,7 +1148,7 @@
     const beauty = document.createElement('style');
     beauty.id = 'zh-beautify';
     beauty.textContent = `
-        :root{--zh-read-max:1120px;}
+        :root{--zh-read-max:900px;}
         .QuestionPage aside,
         .QuestionPage [class*="sideColumn"],
         .QuestionPage [class*="SideColumn"]{display:none!important;}
@@ -1156,6 +1156,27 @@
         .QuestionPage div:has(>div>[class*="mainColumn"]){width:100%!important;max-width:none!important;justify-content:center!important;}
         .QuestionPage [class*="mainColumn"],
         .QuestionPage [class*="MainColumn"]{width:min(var(--zh-read-max),calc(100% - 32px))!important;max-width:none!important;margin:0 auto!important;}
+
+        /* 问题页顶部是整屏宽的通栏，把里面文字右移，让它和收窄后的正文栏对齐。
+           用内边距而不是改宽度：改宽度会把右侧「被浏览」数字挤出可视区被裁掉 */
+        .QuestionPage .QuestionHeader-main{padding-left:max(0px,calc((100vw - var(--zh-read-max))/2 - 140px))!important;}
+
+        /* 首页 / 关注：隐藏右侧栏（创作中心、大家都在搜），信息流居中加宽 */
+        .Topstory-container{width:min(var(--zh-read-max),calc(100% - 32px))!important;max-width:none!important;margin:0 auto!important;justify-content:center!important;}
+        .Topstory-container > div:not(.Topstory-mainColumn){display:none!important;}
+        .Topstory-mainColumn{width:100%!important;max-width:none!important;}
+
+        /* 专栏文章页：隐藏右侧栏，正文居中加宽 */
+        .Post-content > div:has(.Post-Main){width:min(var(--zh-read-max),calc(100% - 32px))!important;max-width:none!important;margin:0 auto!important;justify-content:center!important;}
+        .Post-content > div:has(.Post-Main) > div:not(:has(.Post-Main)){display:none!important;}
+        .Post-content > div:has(.Post-Main) > div:has(.Post-Main),
+        .Post-content > div:has(.Post-Main) > div > div:has(> .Post-Main),
+        .Post-Main,.Post-Header,.Post-RichTextContainer{width:100%!important;max-width:none!important;}
+
+        /* 搜索结果页：收窄右侧栏（大家都在搜等），结果列铺满
+           注意不能用 display:none 隐藏侧栏，否则会触发知乎的“搜索模式”顶栏，出现两条标签栏 */
+        .Search-container > div:not(.SearchMain){width:0!important;min-width:0!important;max-width:0!important;flex:0 0 0px!important;overflow:hidden!important;padding:0!important;margin:0!important;}
+        .SearchMain{width:100%!important;max-width:none!important;}
 
         .AppHeader{position:relative!important;}
         .AppHeader .SearchBar.TopNavigationSearchBar{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;z-index:3;}
